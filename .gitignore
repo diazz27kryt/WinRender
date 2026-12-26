@@ -6,4 +6,4 @@ third_party/
 .idea/
 third_party/
 out/
-build-*
+/build-*/
