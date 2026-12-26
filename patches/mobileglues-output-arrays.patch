@@ -1,0 +1,77 @@
+diff --git a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+index 659b5ac..a855ded 100644
+--- a/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
++++ b/MobileGlues-cpp/gl/glsl/glsl_for_es.cpp
+@@ -4,6 +4,7 @@
+ //   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+ // SPDX-License-Identifier: LGPL-2.1-only
+ // End of Source File Header
++#include "output_arrays.h"
+ #include "glsl_for_es.h"
+ 
+ #include <glslang/Public/ShaderLang.h>
+@@ -253,7 +254,7 @@ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_vers
+     // which were stored already stripped, from being taken for that.
+     std::string sha256_string(glsl_code);
+     sha256_string += "\n//" + std::to_string(MAJOR) + "." + std::to_string(MINOR) + "." + std::to_string(REVISION) +
+-                     "|" + std::to_string(essl_version) + "|udef";
++                     "|" + std::to_string(essl_version) + "|udef|wr1";
+     const char* cachedESSL = Cache::get_instance().get(sha256_string.c_str());
+     if (cachedESSL) {
+         LOG_D("GLSL Hit Cache:\n%s\n-->\n%s", glsl_code, cachedESSL)
+@@ -772,6 +773,7 @@ std::string GLSLtoGLSLES_2(const char* glsl_code, GLenum glsl_type, uint essl_ve
+     }
+     essl = processOutColorLocations(essl);
+     essl = forceSupporterOutput(essl);
++    if (glsl_type == GL_FRAGMENT_SHADER) essl = lowerFragmentOutputArrays(essl);
+ 
+     LOG_D("Originally GLSL to GLSL ES Complete: \n%s", essl.c_str())
+     return_code = errc;
+diff --git a/MobileGlues-cpp/gl/glsl/output_arrays.h b/MobileGlues-cpp/gl/glsl/output_arrays.h
+new file mode 100644
+index 0000000..6c85ce3
+--- /dev/null
++++ b/MobileGlues-cpp/gl/glsl/output_arrays.h
+@@ -0,0 +1,42 @@
++// WinRender: GLSL ES only allows constant indices into fragment output arrays.
++// Shaders that index them with a variable (Minecraft's oit_transmittance) get a
++// plain global array to work on, copied to the real outputs when main returns.
++#pragma once
++#include <regex>
++#include <string>
++#include <vector>
++
++inline std::string lowerFragmentOutputArrays(const std::string& source) {
++    static const std::regex decl(
++        R"((layout\s*\([^)]*\)\s*)?\bout\s+((?:(?:lowp|mediump|highp)\s+)?(?:float|int|uint|[iu]?vec[234]))\s+(\w+)\s*\[\s*(\d+)\s*\]\s*;)");
++    struct Output { std::string declaration, type, name; int size; };
++    std::vector<Output> outputs;
++    for (std::sregex_iterator it(source.begin(), source.end(), decl), end; it != end; ++it) {
++        const std::smatch& m = *it;
++        const std::string name = m[3].str();
++        // Constant indices are legal as they are.
++        const std::regex dynamic("\\b" + name + R"(\s*\[(?!\s*\d+u?\s*\]))");
++        if (std::regex_search(source, dynamic)) outputs.push_back({m[0].str(), m[2].str(), name, std::stoi(m[4].str())});
++    }
++    static const std::regex entry(R"(\bvoid\s+main\s*\(\s*(?:void)?\s*\))");
++    if (outputs.empty() || !std::regex_search(source, entry)) return source;
++
++    std::string result = source;
++    std::string copies;
++    for (const Output& out : outputs) {
++        const std::string shadow = "mg_arr_" + out.name;
++        result = std::regex_replace(result, std::regex("\\b" + out.name + "\\b"), shadow);
++        const std::string renamed =
++            std::regex_replace(out.declaration, std::regex("\\b" + out.name + "\\b"), shadow);
++        const size_t at = result.find(renamed);
++        result.replace(at, renamed.size(),
++                       out.declaration + "\n" + out.type + " " + shadow + "[" + std::to_string(out.size) + "];");
++        for (int i = 0; i < out.size; ++i) {
++            const std::string index = "[" + std::to_string(i) + "]";
++            copies += "    " + out.name + index + " = " + shadow + index + ";\n";
++        }
++    }
++    result = std::regex_replace(result, entry, "void mg_user_main()");
++    result += "\nvoid main()\n{\n    mg_user_main();\n" + copies + "}\n";
++    return result;
++}

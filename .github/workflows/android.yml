@@ -29,6 +29,10 @@ jobs:
           /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install "ndk;27.0.12077973" "cmake;3.22.1"
       - name: Prepare pinned MobileGlues source
         run: ./ci/prepare-mobileglues.sh
+      - name: Shader rewrite test
+        run: |
+          sudo apt-get install -y -q glslang-tools >/dev/null
+          ./ci/output_arrays_test.sh
       - name: Run unit tests
         run: gradle :winrender:testDebugUnitTest
       - name: Build diagnostics APK
