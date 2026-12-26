@@ -16,8 +16,8 @@ android {
         applicationId = "com.winlaunch.winrender.plugin"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.4.1-dev"
+        versionCode = 6
+        versionName = "0.4.2-dev"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -25,8 +25,17 @@ android {
 
         externalNativeBuild {
             cmake {
-                arguments += listOf("-DANDROID_STL=c++_static")
-                cppFlags += listOf("-std=c++20")
+                // The APK is a debug build, but the renderer must not be: AGP would pass
+                // CMAKE_BUILD_TYPE=Debug, which drops ThinLTO/NDEBUG and builds glslang and
+                // SPIRV-Cross (the shader translators) unoptimised. Force Release for native code.
+                arguments += listOf(
+                    "-DANDROID_STL=c++_static",
+                    "-DCMAKE_BUILD_TYPE=Release",
+                    "-DANDROID_ARM_NEON=TRUE",
+                    "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-s"
+                )
+                cppFlags += listOf("-std=c++20", "-O3", "-DNDEBUG")
+                cFlags += listOf("-O3", "-DNDEBUG")
             }
         }
 
