@@ -7,7 +7,7 @@ package com.winlaunch.winrender
  * diagnostics app creates that context through GLSurfaceView.
  */
 object WinRender {
-    const val VERSION = "0.2.0-dev"
+    const val VERSION = "0.3.0-dev"
 
     /** Reads the current device and driver information. */
     fun describeCurrentGlContext(): GlDeviceInfo =
@@ -17,7 +17,7 @@ object WinRender {
     fun inspectCurrentContext(): GlCapabilities =
         GlCapabilities.readCurrent()
 
-    /** Runs a small off-screen shader/render/readback test. */
+    /** Reads vendor, version, client APIs, and extensions from the current EGL display. */\n    fun inspectCurrentEglContext(): EglContextInfo =\n        EglContextInfo.readCurrent()\n\n    /** Runs a small off-screen shader/render/readback test. */
     fun runSmokeTest(): GlSmokeTestResult =
         GlSmokeTest.run()
 }

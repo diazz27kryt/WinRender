@@ -43,10 +43,10 @@ data class GlCapabilities(
     val extensions: Set<String>
 ) {
     val supportsEs31: Boolean
-        get() = parsedVersion?.isAtLeast(3, 1) == true
+        get() = parsedVersion?.let { it.isOpenGles && it.isAtLeast(3, 1) } == true
 
     val supportsEs32: Boolean
-        get() = parsedVersion?.isAtLeast(3, 2) == true
+        get() = parsedVersion?.let { it.isOpenGles && it.isAtLeast(3, 2) } == true
 
     val supportsComputeShaders: Boolean
         get() = supportsEs31 ||
@@ -54,7 +54,7 @@ data class GlCapabilities(
             "GL_ARB_compute_shader" in extensions
 
     val supportsShaderDrawParameters: Boolean
-        get() = "GL_ARB_shader_draw_parameters" in extensions
+        get() = "GL_ARB_shader_draw_parameters" in extensions ||\n            "GL_EXT_shader_draw_parameters" in extensions
 
     val supportsMultiDrawIndirect: Boolean
         get() = "GL_ARB_multi_draw_indirect" in extensions ||
@@ -70,7 +70,7 @@ data class GlCapabilities(
 
     fun toReport(): String = buildString {
         appendLine("WinRender capability report")
-        appendLine("OpenGL: ${device.version}")
+        appendLine("OpenGL ES: ${device.version}")
         appendLine("Renderer: ${device.renderer}")
         appendLine("Vendor: ${device.vendor}")
         appendLine("GLSL: $shadingLanguageVersion")

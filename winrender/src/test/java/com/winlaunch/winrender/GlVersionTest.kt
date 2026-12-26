@@ -29,6 +29,12 @@ class GlVersionTest {
     }
 
     @Test
+    fun desktopOpenGlVersionDoesNotCountAsOpenGles() {
+        val version = GlVersion.parse("4.6.0 NVIDIA 555.12")
+        assertFalse(version?.isOpenGles == true)
+    }
+
+    @Test
     fun rejectsUnknownVersion() {
         assertNull(GlVersion.parse("Unknown renderer"))
         assertNull(GlVersion.parse(null))
