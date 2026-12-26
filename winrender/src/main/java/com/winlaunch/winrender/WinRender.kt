@@ -17,7 +17,11 @@ object WinRender {
     fun inspectCurrentContext(): GlCapabilities =
         GlCapabilities.readCurrent()
 
-    /** Reads vendor, version, client APIs, and extensions from the current EGL display. */\n    fun inspectCurrentEglContext(): EglContextInfo =\n        EglContextInfo.readCurrent()\n\n    /** Runs a small off-screen shader/render/readback test. */
+    /** Reads vendor, version, client APIs, and extensions from the current EGL display. */
+    fun inspectCurrentEglContext(): EglContextInfo =
+        EglContextInfo.readCurrent()
+
+    /** Runs a small off-screen shader/render/readback test. */
     fun runSmokeTest(): GlSmokeTestResult =
         GlSmokeTest.run()
 }

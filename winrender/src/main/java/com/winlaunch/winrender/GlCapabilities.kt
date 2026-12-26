@@ -54,7 +54,8 @@ data class GlCapabilities(
             "GL_ARB_compute_shader" in extensions
 
     val supportsShaderDrawParameters: Boolean
-        get() = "GL_ARB_shader_draw_parameters" in extensions ||\n            "GL_EXT_shader_draw_parameters" in extensions
+        get() = "GL_ARB_shader_draw_parameters" in extensions ||
+            "GL_EXT_shader_draw_parameters" in extensions
 
     val supportsMultiDrawIndirect: Boolean
         get() = "GL_ARB_multi_draw_indirect" in extensions ||
