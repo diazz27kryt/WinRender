@@ -45,7 +45,7 @@ data class EglContextInfo(
                 EGL14.eglQueryString(display, name)?.trim().orEmpty()
 
             val extensionSet = query(EGL14.EGL_EXTENSIONS)
-                .split(Regex("""\\s+"""))
+                .split(Regex("""\s+"""))
                 .filter(String::isNotBlank)
                 .toSet()
 

@@ -11,7 +11,8 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.winlaunch.winrender.EglContextInfo\nimport com.winlaunch.winrender.GlCapabilities
+import com.winlaunch.winrender.EglContextInfo
+import com.winlaunch.winrender.GlCapabilities
 import com.winlaunch.winrender.GlSmokeTest
 import com.winlaunch.winrender.WinRender
 import javax.microedition.khronos.egl.EGLConfig

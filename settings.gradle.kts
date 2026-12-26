@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "WinRender"
 include(":winrender")
 include(":diagnostics")
+include(":plugin")
