@@ -1,32 +1,25 @@
 package com.winlaunch.winrender
 
 /**
- * Entry point for WinRender's Android-side capability diagnostics.
+ * WinRender's Android-side inspection API.
  *
- * This is an initial scaffold. It does not create a Minecraft-compatible
- * rendering backend yet.
+ * All methods that query GLES require a current EGL/OpenGL ES context. The
+ * diagnostics app creates that context through GLSurfaceView.
  */
 object WinRender {
-    const val VERSION = "0.1.0-dev"
+    const val VERSION = "0.2.0-dev"
 
-    /**
-     * Returns a concise description of the current Android OpenGL ES context.
-     * Call this only after a valid EGL context has been made current.
-     */
-    fun describeCurrentGlContext(): GlDeviceInfo {
-        val glVersion = android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_VERSION)
-            ?: "Unknown"
-        val renderer = android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_RENDERER)
-            ?: "Unknown"
-        val vendor = android.opengl.GLES20.glGetString(android.opengl.GLES20.GL_VENDOR)
-            ?: "Unknown"
+    /** Reads the current device and driver information. */
+    fun describeCurrentGlContext(): GlDeviceInfo =
+        inspectCurrentContext().device
 
-        return GlDeviceInfo(
-            version = glVersion,
-            renderer = renderer,
-            vendor = vendor
-        )
-    }
+    /** Reads limits and extension support from the current GLES context. */
+    fun inspectCurrentContext(): GlCapabilities =
+        GlCapabilities.readCurrent()
+
+    /** Runs a small off-screen shader/render/readback test. */
+    fun runSmokeTest(): GlSmokeTestResult =
+        GlSmokeTest.run()
 }
 
 data class GlDeviceInfo(
