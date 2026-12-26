@@ -16,7 +16,7 @@ data class GlVersion(
 
     companion object {
         private val VERSION_PATTERN = Regex(
-            """(?:(OpenGL ES)(?:-[A-Z]+)?\\s*)?(\\d+)\\.(\\d+)""",
+            """(?:(OpenGL ES)(?:-[A-Z]+)?\s*)?(\d+)\.(\d+)""",
             RegexOption.IGNORE_CASE
         )
 
@@ -110,7 +110,7 @@ data class GlCapabilities(
             val version = glString(GLES20.GL_VERSION)
             val extensionString = GLES20.glGetString(GLES20.GL_EXTENSIONS).orEmpty()
             val extensions = extensionString
-                .split(Regex("""\\s+"""))
+                .split(Regex("""\s+"""))
                 .filter { it.isNotBlank() }
                 .toSet()
 
