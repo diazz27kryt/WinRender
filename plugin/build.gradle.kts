@@ -16,8 +16,8 @@ android {
         applicationId = "com.winlaunch.winrender.plugin"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0-dev"
+        versionCode = 4
+        versionName = "0.4.0-dev"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -30,14 +30,25 @@ android {
             }
         }
 
-        resValue("string", "winrender_v2_config", rendererPluginConfig)
+        // aapt strips bare quotes from string resources, which would break the JSON.
+        resValue("string", "winrender_v2_config", rendererPluginConfig.replace("\"", "\\\""))
     }
 
     externalNativeBuild {
         cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
+            // MobileGlues expects to be the top-level CMake project.
+            path = rootProject.file("third_party/MobileGlues/MobileGlues-cpp/CMakeLists.txt")
             version = "3.22.1"
         }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
     }
 
     packaging {

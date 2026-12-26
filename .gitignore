@@ -4,3 +4,6 @@ local.properties
 third_party/
 *.iml
 .idea/
+third_party/
+out/
+build-*

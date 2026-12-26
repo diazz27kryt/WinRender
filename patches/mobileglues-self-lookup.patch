@@ -1,0 +1,36 @@
+diff --git a/MobileGlues-cpp/glx/lookup.cpp b/MobileGlues-cpp/glx/lookup.cpp
+index 7d1ab77..b43b40b 100644
+--- a/MobileGlues-cpp/glx/lookup.cpp
++++ b/MobileGlues-cpp/glx/lookup.cpp
+@@ -47,6 +47,21 @@ std::string handle_multidraw_func_name(std::string name) {
+     return "mg_" + name + suffix;
+ }
+ 
++#ifndef __APPLE__
++// WinRender: handle of this very library. On Android the system libGLESv2 sits in
++// the global scope, so dlsym(RTLD_DEFAULT) can return the driver's glGetError
++// while dlsym on the renderer handle returns ours. Minecraft 26.3+ compares the
++// two and rejects the backend ("glGetError mismatch").
++static void* own_library_handle() {
++    static void* handle = []() -> void* {
++        Dl_info info{};
++        if (!dladdr(reinterpret_cast<void*>(&glXGetProcAddress), &info) || !info.dli_fname) return nullptr;
++        return dlopen(info.dli_fname, RTLD_NOW | RTLD_NOLOAD);
++    }();
++    return handle;
++}
++#endif
++
+ void* glXGetProcAddress(const char* name) {
+     LOG()
+     std::string real_func_name = handle_multidraw_func_name(std::string(name));
+@@ -56,7 +71,8 @@ void* glXGetProcAddress(const char* name) {
+ 
+     void* proc = nullptr;
+ 
+-    proc = dlsym(RTLD_DEFAULT, real_func_name.c_str());
++    if (void* self = own_library_handle()) proc = dlsym(self, real_func_name.c_str());
++    if (!proc) proc = dlsym(RTLD_DEFAULT, real_func_name.c_str());
+ 
+     if (!proc) {
+         LOG_W("Failed to get OpenGL function: %s", real_func_name.c_str())

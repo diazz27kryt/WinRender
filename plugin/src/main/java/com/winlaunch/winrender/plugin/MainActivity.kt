@@ -12,7 +12,7 @@ class MainActivity : Activity() {
 
         val content = TextView(this).apply {
             text = """
-                WinRender 0.3.0-dev
+                WinRender 0.4.0-dev
 
                 Renderer plugin for WinLaunch V2.
 

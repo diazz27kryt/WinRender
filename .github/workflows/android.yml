@@ -28,16 +28,15 @@ jobs:
           set -o pipefail
           /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install "ndk;27.0.12077973" "cmake;3.22.1"
       - name: Prepare pinned MobileGlues source
-        run: |
-          git clone https://github.com/MobileGL-Dev/MobileGlues.git third_party/MobileGlues
-          git -C third_party/MobileGlues checkout e341beb88fea57e9e4153d36efa0ba1333f77dc0
-          git -C third_party/MobileGlues submodule update --init --recursive
+        run: ./ci/prepare-mobileglues.sh
       - name: Run unit tests
         run: gradle :winrender:testDebugUnitTest
       - name: Build diagnostics APK
         run: gradle :diagnostics:assembleDebug
       - name: Build WinRender renderer plugin
         run: gradle :plugin:assembleDebug
+      - name: Check plugin APK
+        run: ./ci/check-plugin-apk.sh
       - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
@@ -47,3 +46,27 @@ jobs:
             plugin/build/outputs/apk/debug/plugin-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+  symbol-lookup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Android NDK and Ninja
+        run: |
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
+          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --install "ndk;27.0.12077973" >/dev/null
+          sudo apt-get install -y -q ninja-build >/dev/null
+      - name: Build lookup test
+        run: ./ci/build-lookup-test.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run lookup test on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim
+          script: ./ci/lookup_test.sh out
