@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(winrender_plugin LANGUAGES C CXX)
+project(mobileglues LANGUAGES C CXX)
 
 set(MOBILEGLUES_SOURCE_DIR
     "${CMAKE_CURRENT_LIST_DIR}/../../../../third_party/MobileGlues/MobileGlues-cpp")
