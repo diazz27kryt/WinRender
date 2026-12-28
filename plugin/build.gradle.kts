@@ -16,8 +16,8 @@ android {
         applicationId = "com.winlaunch.winrender.plugin"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.4.1-dev"
+        versionCode = 6
+        versionName = "0.5.0-dev"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -25,7 +25,9 @@ android {
 
         externalNativeBuild {
             cmake {
-                arguments += listOf("-DANDROID_STL=c++_static")
+                // The APK is debug-signed, but the renderer itself must not be built at -O0:
+                // it sits between every GL call of the game and the driver.
+                arguments += listOf("-DANDROID_STL=c++_static", "-DCMAKE_BUILD_TYPE=Release")
                 cppFlags += listOf("-std=c++20")
             }
         }
